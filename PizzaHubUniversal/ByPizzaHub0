@@ -1,0 +1,159 @@
+--====================================================
+-- 🍕 PIZZA HUB V2.0
+-- BY: @PizzaHub0 | tg
+-- Delta Executor
+--====================================================
+
+-- SERVICES
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local LP = Players.LocalPlayer
+local Char = LP.Character or LP.CharacterAdded:Wait()
+local Hum = Char:WaitForChild("Humanoid")
+local HRP = Char:WaitForChild("HumanoidRootPart")
+
+LP.CharacterAdded:Connect(function(c)
+	Char = c
+	Hum = c:WaitForChild("Humanoid")
+	HRP = c:WaitForChild("HumanoidRootPart")
+end)
+
+-- GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.ResetOnSpawn = false
+gui.Name = "PizzaHubV2"
+
+------------------------------------------------
+-- MAIN FRAME
+------------------------------------------------
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.fromScale(0.45,0.55)
+main.Position = UDim2.fromScale(0.275,0.22)
+main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+main.Active = true
+main.Draggable = true
+main.ClipsDescendants = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,20)
+
+------------------------------------------------
+-- TITLE
+------------------------------------------------
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.fromScale(1,0.2)
+title.BackgroundTransparency = 1
+title.Text = "🍕 PIZZA HUB V2.0\nBY:@PizzaHub0 | tg"
+title.TextColor3 = Color3.fromRGB(255,170,0)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+
+------------------------------------------------
+-- BUTTON CREATOR
+------------------------------------------------
+local function makeButton(text, y)
+	local b = Instance.new("TextButton", main)
+	b.Size = UDim2.fromScale(0.8,0.14)
+	b.Position = UDim2.fromScale(0.1,y)
+	b.Text = text
+	b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.GothamBold
+	b.TextScaled = true
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,14)
+	return b
+end
+
+------------------------------------------------
+-- INVISIBILITY (PLAYER + TOOLS)
+------------------------------------------------
+local invis = false
+local invisBtn = makeButton("Ghost 👻 : OFF",0.25)
+
+local function setInvisible(state)
+	for _,v in pairs(Char:GetDescendants()) do
+		if v:IsA("BasePart") or v:IsA("Decal") then
+			v.Transparency = state and 1 or 0
+			if v:IsA("BasePart") then
+				v.CanCollide = not state
+			end
+		end
+	end
+end
+
+invisBtn.MouseButton1Click:Connect(function()
+	invis = not invis
+	setInvisible(invis)
+	invisBtn.Text = invis and "Ghost 👻 : ON" or "Ghost 👻 : OFF"
+end)
+
+------------------------------------------------
+-- NOCLIP (SMOOTH)
+------------------------------------------------
+local noclip = false
+local noclipBtn = makeButton("NoClip 🚪 : OFF",0.42)
+
+RunService.Stepped:Connect(function()
+	if noclip then
+		for _,v in pairs(Char:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.CanCollide = false
+			end
+		end
+	end
+end)
+
+noclipBtn.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	noclipBtn.Text = noclip and "NoClip 🚪 : ON" or "NoClip 🚪 : OFF"
+end)
+
+------------------------------------------------
+-- DOUBLE JUMP (ANTI-ANTICHEAT FRIENDLY)
+------------------------------------------------
+local dj = false
+local jumped = false
+local djBtn = makeButton("Double Jump 🦘 : OFF",0.59)
+
+UIS.JumpRequest:Connect(function()
+	if dj and jumped and Hum:GetState() ~= Enum.HumanoidStateType.Freefall then
+		Hum:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+	jumped = true
+end)
+
+Hum.StateChanged:Connect(function(_,state)
+	if state == Enum.HumanoidStateType.Landed then
+		jumped = false
+	end
+end)
+
+djBtn.MouseButton1Click:Connect(function()
+	dj = not dj
+	djBtn.Text = dj and "Double Jump 🦘 : ON" or "Double Jump 🦘 : OFF"
+end)
+
+------------------------------------------------
+-- HIDE BUTTON (ANIMATED)
+------------------------------------------------
+local hidden = false
+local hideBtn = Instance.new("TextButton", gui)
+hideBtn.Size = UDim2.fromScale(0.14,0.07)
+hideBtn.Position = UDim2.fromScale(0.02,0.85)
+hideBtn.Text = "🍕 MENU"
+hideBtn.BackgroundColor3 = Color3.fromRGB(255,170,0)
+hideBtn.TextColor3 = Color3.new(0,0,0)
+hideBtn.Font = Enum.Font.GothamBold
+hideBtn.TextScaled = true
+hideBtn.Active = true
+hideBtn.Draggable = true
+Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(0,18)
+
+hideBtn.MouseButton1Click:Connect(function()
+	hidden = not hidden
+	local goal = {
+		Size = hidden and UDim2.fromScale(0,0) or UDim2.fromScale(0.45,0.55)
+	}
+	TweenService:Create(main,TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),goal):Play()
+end)
